@@ -1,0 +1,521 @@
+
+<style>
+
+    .model-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .model-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        border-top: 4px solid #2563eb;
+    }
+
+    .model-card p {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 12px;
+    }
+
+    .model-card h2 {
+        color: #14243b;
+        font-size: 30px;
+        margin: 0 0 10px;
+    }
+
+    .model-card small {
+        color: #64748b;
+        line-height: 1.5;
+    }
+
+    .model-information {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .model-information div {
+        padding: 18px;
+        background: #f8fafc;
+        border-radius: 8px;
+    }
+
+    .model-information small {
+        display: block;
+        color: #64748b;
+        margin-bottom: 8px;
+    }
+
+    .model-information strong {
+        color: #14243b;
+        font-size: 18px;
+    }
+
+    .matrix-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        text-align: center;
+    }
+
+    .matrix-table th,
+    .matrix-table td {
+        padding: 18px;
+        border: 1px solid #e2e8f0;
+        text-align: center;
+    }
+
+    .matrix-correct {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .matrix-incorrect {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .matrix-table strong {
+        display: block;
+        font-size: 25px;
+        margin-bottom: 6px;
+    }
+
+    .feature-row {
+        margin: 22px 0;
+    }
+
+    .feature-heading {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        color: #334155;
+        font-size: 14px;
+    }
+
+    .feature-track {
+        background: #e2e8f0;
+        height: 12px;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .feature-fill {
+        background: #2563eb;
+        height: 100%;
+        border-radius: 20px;
+    }
+
+    .model-notice {
+        background: #eff6ff;
+        border-left: 4px solid #2563eb;
+        padding: 20px;
+        border-radius: 8px;
+        color: #334155;
+        line-height: 1.7;
+        margin-top: 20px;
+    }
+
+    .model-api-link {
+        display: inline-block;
+        background: #14243b;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        margin-top: 20px;
+    }
+
+</style>
+
+
+<section id="model-performance">
+
+    <div class="section-heading">
+
+        <h1>Machine Learning Performance</h1>
+
+        <p>
+            Evaluation results and technical information
+            about the fraud detection model.
+        </p>
+
+    </div>
+
+
+    <!-- MODEL PERFORMANCE METRICS -->
+
+    <div class="model-grid">
+
+        <div class="model-card">
+
+            <p>Accuracy</p>
+
+            <h2>{{ model_metrics.accuracy }}%</h2>
+
+            <small>
+                Overall percentage of correct predictions.
+            </small>
+
+        </div>
+
+
+        <div class="model-card">
+
+            <p>Precision</p>
+
+            <h2>{{ model_metrics.precision }}%</h2>
+
+            <small>
+                Percentage of predicted fraud cases
+                that were actually labelled as fraud.
+            </small>
+
+        </div>
+
+
+        <div class="model-card">
+
+            <p>Recall</p>
+
+            <h2>{{ model_metrics.recall }}%</h2>
+
+            <small>
+                Percentage of labelled fraud cases
+                correctly detected.
+            </small>
+
+        </div>
+
+
+        <div class="model-card">
+
+            <p>F1 Score</p>
+
+            <h2>{{ model_metrics.f1_score }}%</h2>
+
+            <small>
+                Balance between precision and recall.
+            </small>
+
+        </div>
+
+
+        <div class="model-card">
+
+            <p>ROC-AUC</p>
+
+            <h2>{{ model_metrics.roc_auc }}%</h2>
+
+            <small>
+                Ability to distinguish between fraud
+                and non-fraud cases across thresholds.
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- MODEL INFORMATION -->
+
+    <div class="analytics-panel">
+
+        <h2>Model Information</h2>
+
+        <p>
+            Training configuration and dataset summary.
+        </p>
+
+        <div class="model-information">
+
+            <div>
+
+                <small>Algorithm</small>
+
+                <strong>{{ model_metrics.model_name }}</strong>
+
+            </div>
+
+            <div>
+
+                <small>Dataset Type</small>
+
+                <strong>Synthetic Transactions</strong>
+
+            </div>
+
+            <div>
+
+                <small>Total Dataset Size</small>
+
+                <strong>
+                    {{ "{:,}".format(model_metrics.dataset_size) }}
+                </strong>
+
+            </div>
+
+            <div>
+
+                <small>Training Samples</small>
+
+                <strong>
+                    {{ "{:,}".format(model_metrics.training_samples) }}
+                </strong>
+
+            </div>
+
+            <div>
+
+                <small>Testing Samples</small>
+
+                <strong>
+                    {{ "{:,}".format(model_metrics.testing_samples) }}
+                </strong>
+
+            </div>
+
+            <div>
+
+                <small>Normal Samples</small>
+
+                <strong>
+                    {{ "{:,}".format(model_metrics.normal_samples) }}
+                </strong>
+
+            </div>
+
+            <div>
+
+                <small>Fraud Samples</small>
+
+                <strong>
+                    {{ "{:,}".format(model_metrics.fraud_samples) }}
+                </strong>
+
+            </div>
+
+            <div>
+
+                <small>Training / Testing Split</small>
+
+                <strong>80% / 20%</strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CONFUSION MATRIX -->
+
+    <div class="analytics-panel">
+
+        <h2>Confusion Matrix</h2>
+
+        <p>
+            Comparison between actual test labels
+            and predicted transaction classifications.
+        </p>
+
+        <div class="table-container">
+
+            <table class="matrix-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Actual / Predicted</th>
+                        <th>Predicted Normal</th>
+                        <th>Predicted Fraud</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <th>Actual Normal</th>
+
+                        <td class="matrix-correct">
+
+                            <strong>
+                                {{ model_metrics.true_negatives }}
+                            </strong>
+
+                            True Negatives
+
+                        </td>
+
+                        <td class="matrix-incorrect">
+
+                            <strong>
+                                {{ model_metrics.false_positives }}
+                            </strong>
+
+                            False Positives
+
+                        </td>
+
+                    </tr>
+
+
+                    <tr>
+
+                        <th>Actual Fraud</th>
+
+                        <td class="matrix-incorrect">
+
+                            <strong>
+                                {{ model_metrics.false_negatives }}
+                            </strong>
+
+                            False Negatives
+
+                        </td>
+
+                        <td class="matrix-correct">
+
+                            <strong>
+                                {{ model_metrics.true_positives }}
+                            </strong>
+
+                            True Positives
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- FEATURE IMPORTANCE -->
+
+    <div class="analytics-panel">
+
+        <h2>Feature Importance</h2>
+
+        <p>
+            Relative importance of each input feature
+            across the trained Random Forest model.
+        </p>
+
+        {% for feature, importance in model_metrics.feature_importance.items() %}
+
+            <div class="feature-row">
+
+                <div class="feature-heading">
+
+                    <strong>
+                        {{ feature|replace('_', ' ')|title }}
+                    </strong>
+
+                    <span>{{ importance }}%</span>
+
+                </div>
+
+                <div class="feature-track">
+
+                    <div class="feature-fill"
+                         data-importance="{{ importance }}">
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- MODEL LIMITATIONS -->
+
+    <div class="analytics-panel">
+
+        <h2>Model Limitations and Transparency</h2>
+
+        <div class="model-notice">
+
+            <strong>Academic Research Prototype</strong>
+
+            <p>
+                FraudGuard uses a Random Forest classifier
+                trained on 10,000 synthetic mobile money
+                transactions.
+            </p>
+
+            <p>
+                The evaluation results measure performance
+                on simulated test data. They do not establish
+                accuracy on real M-Pesa transactions.
+            </p>
+
+            <p>
+                The confusion matrix uses binary fraud
+                classification at the model's default threshold.
+                The dashboard uses separate risk thresholds
+                to support manual investigation.
+            </p>
+
+            <p>
+                Feature importance describes the model globally
+                and does not explain individual predictions.
+            </p>
+
+            <p>
+                All flagged transactions should undergo
+                human verification before any financial
+                decision is made.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('api_model_performance') }}"
+           class="model-api-link"
+           target="_blank"
+           rel="noopener">
+
+            View Model Performance API
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const featureBars =
+        document.querySelectorAll(".feature-fill");
+
+    featureBars.forEach(function (bar) {
+
+        const importance =
+            parseFloat(bar.dataset.importance) || 0;
+
+        bar.style.width =
+            Math.min(Math.max(importance, 0), 100) + "%";
+
+    });
+
+});
+
+</script>

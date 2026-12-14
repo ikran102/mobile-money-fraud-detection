@@ -1,0 +1,445 @@
+
+<style>
+
+    .financial-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .financial-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 24px;
+    }
+
+    .financial-card p {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 12px;
+    }
+
+    .financial-card h2 {
+        color: #14243b;
+        font-size: 25px;
+        margin-bottom: 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .financial-card small {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .financial-total {
+        border-left: 4px solid #2563eb;
+    }
+
+    .financial-high {
+        border-left: 4px solid #dc2626;
+    }
+
+    .financial-suspicious {
+        border-left: 4px solid #f59e0b;
+    }
+
+    .financial-normal {
+        border-left: 4px solid #16a34a;
+    }
+
+    .financial-exposure {
+        border-left: 4px solid #7c3aed;
+    }
+
+    .financial-row {
+        margin: 25px 0;
+    }
+
+    .financial-label {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 14px;
+        color: #334155;
+        margin-bottom: 10px;
+    }
+
+    .financial-track {
+        height: 15px;
+        background: #e2e8f0;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .financial-fill {
+        height: 100%;
+        border-radius: 20px;
+        transition: width 0.5s ease;
+    }
+
+    .financial-green {
+        background: #16a34a;
+    }
+
+    .financial-orange {
+        background: #f59e0b;
+    }
+
+    .financial-red {
+        background: #dc2626;
+    }
+
+    .financial-purple {
+        background: #7c3aed;
+    }
+
+    .financial-notice {
+        background: #f8fafc;
+        border-left: 4px solid #2563eb;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 25px;
+        color: #475569;
+        line-height: 1.7;
+    }
+
+    .financial-api-btn {
+        display: inline-block;
+        background: #14243b;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        margin-top: 20px;
+    }
+
+</style>
+
+
+{% set suspicious_value = stats.suspicious_transaction_value %}
+
+{% set flagged_value = high_risk_amount + suspicious_value %}
+
+{% set normal_value = total_amount - flagged_value %}
+
+{% set exposure_percent = (flagged_value / total_amount * 100) if total_amount > 0 else 0 %}
+
+{% set normal_value_percent = (normal_value / total_amount * 100) if total_amount > 0 else 0 %}
+
+{% set suspicious_value_percent = (suspicious_value / total_amount * 100) if total_amount > 0 else 0 %}
+
+{% set high_value_percent = (high_risk_amount / total_amount * 100) if total_amount > 0 else 0 %}
+
+
+<section id="financial-analytics">
+
+    <div class="section-heading">
+
+        <h1>Financial Risk Analytics</h1>
+
+        <p>
+            Monitor transaction values and potential financial
+            exposure associated with flagged transactions.
+        </p>
+
+    </div>
+
+
+    <!-- FINANCIAL SUMMARY CARDS -->
+
+    <div class="financial-grid">
+
+        <div class="financial-card financial-total">
+
+            <p>Total Transaction Value</p>
+
+            <h2>
+                KSh {{ "{:,.2f}".format(total_amount) }}
+            </h2>
+
+            <small>
+                Combined value of all analysed transactions
+            </small>
+
+        </div>
+
+
+        <div class="financial-card financial-normal">
+
+            <p>Normal Transaction Value</p>
+
+            <h2>
+                KSh {{ "{:,.2f}".format(normal_value) }}
+            </h2>
+
+            <small>
+                Value of transactions classified as normal
+            </small>
+
+        </div>
+
+
+        <div class="financial-card financial-suspicious">
+
+            <p>Suspicious Transaction Value</p>
+
+            <h2>
+                KSh {{ "{:,.2f}".format(suspicious_value) }}
+            </h2>
+
+            <small>
+                Transactions requiring additional verification
+            </small>
+
+        </div>
+
+
+        <div class="financial-card financial-high">
+
+            <p>High-Risk Transaction Value</p>
+
+            <h2>
+                KSh {{ "{:,.2f}".format(high_risk_amount) }}
+            </h2>
+
+            <small>
+                Transactions classified as high risk
+            </small>
+
+        </div>
+
+
+        <div class="financial-card financial-exposure">
+
+            <p>Total Flagged Transaction Value</p>
+
+            <h2>
+                KSh {{ "{:,.2f}".format(flagged_value) }}
+            </h2>
+
+            <small>
+                Combined suspicious and high-risk value
+            </small>
+
+        </div>
+
+
+        <div class="financial-card financial-exposure">
+
+            <p>Potential Financial Exposure</p>
+
+            <h2>
+                {{ "{:.1f}".format(exposure_percent) }}%
+            </h2>
+
+            <small>
+                Flagged value as a percentage of total value
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- FINANCIAL DISTRIBUTION -->
+
+    <div class="analytics-panel">
+
+        <h2>Transaction Value Distribution</h2>
+
+        <p>
+            Distribution of transaction amounts by risk category.
+        </p>
+
+
+        <div class="financial-row">
+
+            <div class="financial-label">
+
+                <strong>Normal Transactions</strong>
+
+                <span>
+                    KSh {{ "{:,.2f}".format(normal_value) }}
+                    ({{ "{:.1f}".format(normal_value_percent) }}%)
+                </span>
+
+            </div>
+
+            <div class="financial-track">
+
+                <div class="financial-fill financial-green"
+                     data-value="{{ normal_value_percent }}">
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="financial-row">
+
+            <div class="financial-label">
+
+                <strong>Suspicious Transactions</strong>
+
+                <span>
+                    KSh {{ "{:,.2f}".format(suspicious_value) }}
+                    ({{ "{:.1f}".format(suspicious_value_percent) }}%)
+                </span>
+
+            </div>
+
+            <div class="financial-track">
+
+                <div class="financial-fill financial-orange"
+                     data-value="{{ suspicious_value_percent }}">
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="financial-row">
+
+            <div class="financial-label">
+
+                <strong>High-Risk Transactions</strong>
+
+                <span>
+                    KSh {{ "{:,.2f}".format(high_risk_amount) }}
+                    ({{ "{:.1f}".format(high_value_percent) }}%)
+                </span>
+
+            </div>
+
+            <div class="financial-track">
+
+                <div class="financial-fill financial-red"
+                     data-value="{{ high_value_percent }}">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- FINANCIAL EXPOSURE SUMMARY -->
+
+    <div class="analytics-panel">
+
+        <h2>Risk Exposure Summary</h2>
+
+        <div class="financial-row">
+
+            <div class="financial-label">
+
+                <strong>Flagged Transaction Rate</strong>
+
+                <span>{{ flagged_percent }}%</span>
+
+            </div>
+
+            <div class="financial-track">
+
+                <div class="financial-fill financial-orange"
+                     data-value="{{ flagged_percent }}">
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="financial-row">
+
+            <div class="financial-label">
+
+                <strong>Flagged Transaction Value Rate</strong>
+
+                <span>
+                    {{ "{:.1f}".format(exposure_percent) }}%
+                </span>
+
+            </div>
+
+            <div class="financial-track">
+
+                <div class="financial-fill financial-purple"
+                     data-value="{{ exposure_percent }}">
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="financial-notice">
+
+            <strong>Financial Risk Interpretation</strong>
+
+            <p>
+                FraudGuard has analysed {{ total }} transactions,
+                of which {{ stats.flagged_transactions }} have
+                been classified as suspicious or high risk.
+            </p>
+
+            <p>
+                The combined value of these flagged transactions
+                is KSh {{ "{:,.2f}".format(flagged_value) }}.
+            </p>
+
+            <p>
+                These figures represent model-flagged transaction
+                values, not confirmed fraud or actual financial
+                losses. They include alerts that have already
+                been reviewed or resolved.
+            </p>
+
+            <p>
+                All financial statistics are calculated from
+                stored transaction records in the SQLite database.
+            </p>
+
+        </div>
+
+
+        <a href="{{ url_for('api_statistics') }}"
+           target="_blank"
+           rel="noopener"
+           class="financial-api-btn">
+
+            View Backend Statistics API
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const financialBars =
+        document.querySelectorAll(".financial-fill");
+
+    financialBars.forEach(function (bar) {
+
+        const percentage =
+            parseFloat(bar.dataset.value) || 0;
+
+        bar.style.width =
+            Math.min(Math.max(percentage, 0), 100) + "%";
+
+    });
+
+});
+
+</script>

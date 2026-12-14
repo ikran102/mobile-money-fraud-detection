@@ -1,0 +1,517 @@
+
+<style>
+
+    .bulk-upload-panel {
+        padding: 25px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        margin-bottom: 24px;
+    }
+
+    .bulk-upload-panel h2 {
+        color: #172b4d;
+        margin-bottom: 10px;
+    }
+
+    .bulk-description {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 24px;
+    }
+
+    .bulk-upload-area {
+        border: 2px dashed #b8c7da;
+        border-radius: 12px;
+        background: #f8fafc;
+        padding: 35px 20px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .bulk-upload-icon {
+        font-size: 38px;
+        margin-bottom: 12px;
+    }
+
+    .bulk-upload-area h3 {
+        color: #172b4d;
+        margin-bottom: 10px;
+    }
+
+    .bulk-upload-area p {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    .bulk-file-input {
+        display: block;
+        width: 100%;
+        max-width: 420px;
+        box-sizing: border-box;
+        margin: 15px auto;
+        padding: 12px;
+        background: white;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .bulk-file-input::file-selector-button {
+        background: #e2e8f0;
+        color: #172b4d;
+        border: none;
+        border-radius: 5px;
+        padding: 8px 12px;
+        margin-right: 12px;
+        cursor: pointer;
+    }
+
+    .bulk-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .bulk-submit-btn {
+        background: #172b4d;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 13px 22px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .bulk-submit-btn:hover {
+        background: #25446e;
+    }
+
+    .bulk-submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .bulk-template-btn {
+        display: inline-block;
+        padding: 12px 20px;
+        border: 1px solid #172b4d;
+        border-radius: 8px;
+        color: #172b4d;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .bulk-template-btn:hover {
+        background: #f1f5f9;
+    }
+
+    .bulk-requirements {
+        margin-top: 24px;
+        padding: 20px;
+        background: #f1f5f9;
+        border-radius: 10px;
+    }
+
+    .bulk-requirements h3 {
+        color: #172b4d;
+        margin-bottom: 12px;
+    }
+
+    .bulk-requirements ul {
+        padding-left: 22px;
+        color: #475569;
+        font-size: 14px;
+        line-height: 1.9;
+    }
+
+    .bulk-example {
+        margin-top: 25px;
+    }
+
+    .bulk-example h3 {
+        color: #172b4d;
+        margin-bottom: 12px;
+    }
+
+    .bulk-example-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .bulk-example-table th {
+        background: #f1f5f9;
+        color: #172b4d;
+        padding: 12px;
+        text-align: left;
+    }
+
+    .bulk-example-table td {
+        padding: 12px;
+        border-bottom: 1px solid #e2e8f0;
+        color: #475569;
+    }
+
+    .bulk-notice {
+        margin-top: 20px;
+        padding: 15px;
+        background: #eff6ff;
+        border-left: 4px solid #2563eb;
+        border-radius: 6px;
+        color: #1e40af;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .bulk-processing {
+        display: none;
+        margin-top: 15px;
+        color: #2563eb;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+</style>
+
+
+<section id="bulk-analysis">
+
+    <div class="section-heading">
+
+        <h1>Bulk Transaction Analysis</h1>
+
+        <p>
+            Upload and analyse multiple mobile money
+            transactions using the fraud detection model.
+        </p>
+
+    </div>
+
+
+    <div class="bulk-upload-panel">
+
+        <h2>Upload Transaction Dataset</h2>
+
+        <p class="bulk-description">
+
+            Upload a CSV file containing mobile money
+            transactions. FraudGuard will automatically
+            evaluate each transaction, classify its risk
+            level and store the results in the database.
+
+        </p>
+
+
+        <!-- UPLOAD FORM -->
+
+        <form
+            id="bulkUploadForm"
+            action="{{ url_for('bulk.bulk_analyze') }}"
+            method="POST"
+            enctype="multipart/form-data">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+
+            <div class="bulk-upload-area">
+
+                <div class="bulk-upload-icon">
+                    📂
+                </div>
+
+                <h3>Select Transaction CSV File</h3>
+
+                <p>
+                    Supported format: CSV |
+                    Maximum size: 1 MB
+                </p>
+
+                <input
+                    type="file"
+                    id="bulkCsvFile"
+                    name="csv_file"
+                    class="bulk-file-input"
+                    accept=".csv,text/csv"
+                    aria-label="Select transaction CSV file"
+                    required
+                >
+
+                <p id="bulkFileInformation">
+                    No file selected
+                </p>
+
+            </div>
+
+
+            <div class="bulk-actions">
+
+                <button
+                    type="submit"
+                    id="bulkSubmitButton"
+                    class="bulk-submit-btn">
+
+                    Analyse Transactions
+
+                </button>
+
+                <a
+                    href="{{ url_for('bulk.download_template') }}"
+                    class="bulk-template-btn">
+
+                    ↓ Download CSV Template
+
+                </a>
+
+            </div>
+
+
+            <p
+                id="bulkProcessingMessage"
+                class="bulk-processing"
+                role="status">
+
+                Analysing transactions.
+                Please wait and do not refresh this page.
+
+            </p>
+
+        </form>
+
+
+        <!-- CSV REQUIREMENTS -->
+
+        <div class="bulk-requirements">
+
+            <h3>File Requirements</h3>
+
+            <ul>
+
+                <li>Upload a UTF-8 CSV file.</li>
+
+                <li>Maximum 500 transactions per upload.</li>
+
+                <li>Maximum file size of 1 MB.</li>
+
+                <li>
+                    Required columns:
+                    amount, frequency, new_recipient.
+                </li>
+
+                <li>
+                    Transaction amounts must be positive.
+                </li>
+
+                <li>
+                    Frequency must be a positive whole number.
+                </li>
+
+                <li>
+                    Recipient type must be 0 or 1.
+                </li>
+
+                <li>
+                    0 represents an existing recipient.
+                </li>
+
+                <li>
+                    1 represents a new recipient.
+                </li>
+
+            </ul>
+
+        </div>
+
+
+        <!-- EXAMPLE DATASET -->
+
+        <div class="bulk-example">
+
+            <h3>Example Transaction Dataset</h3>
+
+            <div class="table-container">
+
+                <table class="bulk-example-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>amount</th>
+
+                            <th>frequency</th>
+
+                            <th>new_recipient</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>500</td>
+                            <td>1</td>
+                            <td>0</td>
+                        </tr>
+
+                        <tr>
+                            <td>2500</td>
+                            <td>2</td>
+                            <td>0</td>
+                        </tr>
+
+                        <tr>
+                            <td>15000</td>
+                            <td>5</td>
+                            <td>1</td>
+                        </tr>
+
+                        <tr>
+                            <td>45000</td>
+                            <td>7</td>
+                            <td>1</td>
+                        </tr>
+
+                        <tr>
+                            <td>90000</td>
+                            <td>10</td>
+                            <td>1</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <div class="bulk-notice">
+
+            <strong>Security Notice:</strong>
+
+            All uploaded transactions are validated before
+            processing. Suspicious and high-risk transactions
+            are automatically added to the Fraud Investigation
+            Centre for manual review.
+
+            Predictions are based on simulated training data
+            and do not confirm actual fraud.
+
+            Uploading the same file again will create additional
+            transaction records.
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const fileInput =
+        document.getElementById("bulkCsvFile");
+
+    const fileInformation =
+        document.getElementById("bulkFileInformation");
+
+    const uploadForm =
+        document.getElementById("bulkUploadForm");
+
+    const submitButton =
+        document.getElementById("bulkSubmitButton");
+
+    const processingMessage =
+        document.getElementById("bulkProcessingMessage");
+
+
+    fileInput.addEventListener("change", function () {
+
+        const file = fileInput.files[0];
+
+        fileInput.setCustomValidity("");
+
+        if (!file) {
+
+            fileInformation.textContent =
+                "No file selected";
+
+            return;
+
+        }
+
+        if (!file.name.toLowerCase().endsWith(".csv")) {
+
+            fileInput.setCustomValidity(
+                "Please select a CSV file."
+            );
+
+            fileInformation.textContent =
+                "Invalid file format.";
+
+            return;
+
+        }
+
+        if (file.size > 1024 * 1024) {
+
+            fileInput.setCustomValidity(
+                "File size must not exceed 1 MB."
+            );
+
+            fileInformation.textContent =
+                "File exceeds the 1 MB limit.";
+
+            return;
+
+        }
+
+        const fileSize =
+            (file.size / 1024).toFixed(2);
+
+        fileInformation.textContent =
+            file.name + " (" + fileSize + " KB)";
+
+    });
+
+
+    uploadForm.addEventListener("submit", function () {
+
+        submitButton.disabled = true;
+
+        submitButton.textContent =
+            "Analysing Transactions...";
+
+        processingMessage.style.display = "block";
+
+    });
+
+
+    window.addEventListener("pageshow", function () {
+
+        submitButton.disabled = false;
+
+        submitButton.textContent =
+            "Analyse Transactions";
+
+        processingMessage.style.display = "none";
+
+    });
+
+});
+
+</script>

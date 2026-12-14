@@ -1,0 +1,1374 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FraudGuard | Security Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>🛡 FraudGuard</h2>
+            <p>SECURITY CENTRE</p>
+        </div>
+
+        <div class="analyst-profile">
+
+            <strong>
+                👤 {{ session.get('username', 'Analyst') }}
+            </strong>
+
+            <small>Authorised Fraud Analyst</small>
+
+        </div>
+
+        <nav>
+
+            <p class="menu-heading">MAIN MENU</p>
+
+            <a class="nav-link" href="#overview">
+                ▦ Dashboard
+            </a>
+
+            <a class="nav-link" href="#analysis">
+                ⌕ Fraud Analysis
+            </a>
+
+            <a class="nav-link" href="#bulk-analysis">
+                ⇧ Bulk Analysis
+            </a>
+
+            <a class="nav-link" href="#alerts">
+                ♢ Fraud Alerts ({{ alerts|length }})
+            </a>
+
+            <a class="nav-link" href="#investigations">
+                ⚑ Investigations
+            </a>
+
+            <a class="nav-link" href="#history">
+                ▤ Transaction History
+            </a>
+
+            <a class="nav-link" href="#model-performance">
+                ◈ Model Performance
+            </a>
+
+            <a class="nav-link" href="#financial-analytics">
+                ▧ Financial Analytics
+            </a>
+
+            <form action="{{ url_for('auth.logout') }}"
+                  method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit" class="logout-btn">
+                    ↪ Logout
+                </button>
+
+            </form>
+
+        </nav>
+
+        <div class="sidebar-footer">
+
+            <p>
+                <span class="online-dot"></span>
+                System Operational
+            </p>
+
+            <small>Academic Demonstration v1.0</small>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                {% if category == 'analysis_result' %}
+
+                    <div class="analysis-result-card"
+                         id="analysis-result">
+
+                        <h2>Transaction Analysis Results</h2>
+
+                        <h3>
+
+                            <span class="status {{ message.risk|lower|replace(' ', '-') }}">
+
+                                {{ message.risk }}
+
+                            </span>
+
+                        </h3>
+
+                        <p>
+
+                            Predicted Fraud Probability:
+
+                            <strong>
+                                {{ message.probability }}%
+                            </strong>
+
+                        </p>
+
+                        <hr>
+
+                        <h4>Transaction Details</h4>
+
+                        <div class="result-details">
+
+                            <p>
+
+                                <strong>Amount:</strong>
+
+                                KSh {{ "{:,.2f}".format(message.amount) }}
+
+                            </p>
+
+                            <p>
+
+                                <strong>Transaction Frequency:</strong>
+
+                                {{ message.frequency }}
+
+                            </p>
+
+                            <p>
+
+                                <strong>Recipient:</strong>
+
+                                {{ message.recipient }}
+
+                            </p>
+
+                        </div>
+
+                        <hr>
+
+                        <h4>Transaction Risk Indicators</h4>
+
+                        <p>
+
+                            The machine learning model evaluated
+                            the transaction using its amount,
+                            frequency and recipient type.
+                            The following rule-based indicators
+                            provide additional context.
+
+                        </p>
+
+                        <ul class="explanation-list">
+
+                            {% for indicator in message.indicators %}
+
+                                <li>{{ indicator }}</li>
+
+                            {% else %}
+
+                                <li>No specific indicators recorded.</li>
+
+                            {% endfor %}
+
+                        </ul>
+
+                        <hr>
+
+                        <div class="recommendation-box">
+
+                            <h4>Security Recommendation</h4>
+
+                            <p>{{ message.recommendation }}</p>
+
+                        </div>
+
+                        <p class="disclaimer">
+
+                            This prediction is based on simulated
+                            training data and does not confirm
+                            actual fraud.
+
+                        </p>
+
+                    </div>
+
+                {% elif category == 'success' %}
+
+                    <div class="flash-success">
+
+                        ✓ {{ message }}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="flash-error">
+
+                        {{ message }}
+
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- DASHBOARD -->
+
+        <section id="overview">
+
+            <div class="page-header">
+
+                <div>
+
+                    <h1>Dashboard</h1>
+
+                    <p>
+                        Monitor and analyse mobile money transactions.
+                    </p>
+
+                </div>
+
+                <span class="system-status">
+                    ● System Active
+                </span>
+
+            </div>
+
+
+            <!-- WELCOME PANEL -->
+
+            <div class="welcome-panel">
+
+                <div>
+
+                    <h2>Welcome to FraudGuard</h2>
+
+                    <p>
+
+                        Your mobile money transaction monitoring
+                        and fraud detection dashboard.
+
+                    </p>
+
+                </div>
+
+                <a href="#analysis" class="primary-link">
+
+                    + Analyse Transaction
+
+                </a>
+
+            </div>
+
+
+            <!-- DASHBOARD STATISTICS -->
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+
+                    <p>Total Transactions</p>
+
+                    <h2>{{ total }}</h2>
+
+                    <span>Transactions analysed</span>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>Normal Transactions</p>
+
+                    <h2>{{ normal }}</h2>
+
+                    <span>Low-risk transactions</span>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>Suspicious Transactions</p>
+
+                    <h2>{{ suspicious }}</h2>
+
+                    <span>Require verification</span>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>High-Risk Transactions</p>
+
+                    <h2>{{ high_risk }}</h2>
+
+                    <span>Require investigation</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- RISK BREAKDOWN -->
+
+            <div class="analytics-panel">
+
+                <div class="risk-panel-heading">
+
+                    <div>
+
+                        <h2>Transaction Risk Breakdown</h2>
+
+                        <p>
+                            Distribution of analysed transactions.
+                        </p>
+
+                    </div>
+
+                    <span class="analytics-tag">
+                        LIVE SUMMARY
+                    </span>
+
+                </div>
+
+                <div class="risk-dashboard">
+
+                    <div class="risk-doughnut-container">
+
+                        <canvas
+                            id="riskDistributionChart"
+                            data-normal="{{ normal }}"
+                            data-suspicious="{{ suspicious }}"
+                            data-high-risk="{{ high_risk }}">
+                        </canvas>
+
+                    </div>
+
+                    <div class="risk-legend">
+
+                        <div class="risk-legend-item">
+
+                            <span class="legend-dot normal-dot">
+                            </span>
+
+                            <div>
+
+                                <strong>Normal</strong>
+
+                                <small>Low-risk transactions</small>
+
+                            </div>
+
+                            <span class="legend-value">
+
+                                {{ normal }}
+
+                            </span>
+
+                        </div>
+
+                        <div class="risk-legend-item">
+
+                            <span class="legend-dot suspicious-dot">
+                            </span>
+
+                            <div>
+
+                                <strong>Suspicious</strong>
+
+                                <small>Require verification</small>
+
+                            </div>
+
+                            <span class="legend-value">
+
+                                {{ suspicious }}
+
+                            </span>
+
+                        </div>
+
+                        <div class="risk-legend-item">
+
+                            <span class="legend-dot high-risk-dot">
+                            </span>
+
+                            <div>
+
+                                <strong>High Risk</strong>
+
+                                <small>Require investigation</small>
+
+                            </div>
+
+                            <span class="legend-value">
+
+                                {{ high_risk }}
+
+                            </span>
+
+                        </div>
+
+                        <div class="risk-total">
+
+                            <span>Total Analysed</span>
+
+                            <strong>{{ total }}</strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RISK COMPARISON BARS -->
+
+                <div class="risk-bars">
+
+                    <h3>Risk Level Comparison</h3>
+
+                    <div class="risk-chart-row">
+
+                        <span class="risk-chart-label">
+                            Normal
+                        </span>
+
+                        <div class="risk-chart-track">
+
+                            <div class="risk-chart-fill normal-fill"
+                                 data-percent="{{ normal_percent }}">
+                            </div>
+
+                        </div>
+
+                        <span class="risk-chart-count">
+
+                            {{ normal }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="risk-chart-row">
+
+                        <span class="risk-chart-label">
+                            Suspicious
+                        </span>
+
+                        <div class="risk-chart-track">
+
+                            <div class="risk-chart-fill suspicious-fill"
+                                 data-percent="{{ suspicious_percent }}">
+                            </div>
+
+                        </div>
+
+                        <span class="risk-chart-count">
+
+                            {{ suspicious }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="risk-chart-row">
+
+                        <span class="risk-chart-label">
+                            High Risk
+                        </span>
+
+                        <div class="risk-chart-track">
+
+                            <div class="risk-chart-fill high-risk-fill"
+                                 data-percent="{{ high_risk_percent }}">
+                            </div>
+
+                        </div>
+
+                        <span class="risk-chart-count">
+
+                            {{ high_risk }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- RECENT TRANSACTIONS -->
+
+            <div class="analytics-panel">
+
+                <h2>Recent Transactions</h2>
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>ID</th>
+
+                                <th>Amount</th>
+
+                                <th>Frequency</th>
+
+                                <th>Risk Level</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for transaction in transactions[:5] %}
+
+                                <tr>
+
+                                    <td>
+
+                                        {{ transaction.id }}
+
+                                    </td>
+
+                                    <td>
+
+                                        KSh {{ "{:,.2f}".format(transaction.amount) }}
+
+                                    </td>
+
+                                    <td>
+
+                                        {{ transaction.frequency }}
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="status {{ transaction.risk|lower|replace(' ', '-') }}">
+
+                                            {{ transaction.risk }}
+
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+
+                                    <td colspan="4">
+
+                                        No transactions analysed yet.
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FRAUD ANALYSIS -->
+
+        <section id="analysis">
+
+            <div class="section-heading">
+
+                <h1>Fraud Analysis</h1>
+
+                <p>
+
+                    Enter transaction details to evaluate
+                    potential fraud risk.
+
+                </p>
+
+            </div>
+
+            <div class="analytics-panel">
+
+                <form action="{{ url_for('analyze') }}"
+                      method="POST">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="form-group">
+
+                        <label for="amount">
+
+                            Transaction Amount (KSh)
+
+                        </label>
+
+                        <input
+                            type="number"
+                            id="amount"
+                            name="amount"
+                            min="1"
+                            step="0.01"
+                            placeholder="Enter transaction amount"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="frequency">
+
+                            Transaction Frequency
+
+                        </label>
+
+                        <input
+                            type="number"
+                            id="frequency"
+                            name="frequency"
+                            min="1"
+                            step="1"
+                            placeholder="Number of transactions"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="new_recipient">
+
+                            Recipient Type
+
+                        </label>
+
+                        <select
+                            id="new_recipient"
+                            name="new_recipient"
+                            required>
+
+                            <option value="">
+                                Select recipient type
+                            </option>
+
+                            <option value="0">
+                                Existing Recipient
+                            </option>
+
+                            <option value="1">
+                                New Recipient
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <button type="submit"
+                            class="analyze-btn">
+
+                        Analyse Transaction
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+
+        <!-- BULK TRANSACTION ANALYSIS -->
+
+        {% include 'bulk_analysis.html' %}
+
+
+        <!-- FRAUD ALERTS -->
+
+        <section id="alerts">
+
+            <div class="section-heading">
+
+                <h1>Fraud Alerts</h1>
+
+                <p>
+
+                    Transactions classified as suspicious
+                    or high risk.
+
+                </p>
+
+            </div>
+
+            <div class="analytics-panel">
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>ID</th>
+
+                                <th>Amount</th>
+
+                                <th>Frequency</th>
+
+                                <th>Fraud Probability</th>
+
+                                <th>Risk Level</th>
+
+                                <th>Investigation Status</th>
+
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for transaction in alerts %}
+
+                                <tr>
+
+                                    <td>
+
+                                        {{ transaction.id }}
+
+                                    </td>
+
+                                    <td>
+
+                                        KSh {{ "{:,.2f}".format(transaction.amount) }}
+
+                                    </td>
+
+                                    <td>
+
+                                        {{ transaction.frequency }}
+
+                                    </td>
+
+                                    <td>
+
+                                        {{ transaction.fraud_probability }}%
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="status {{ transaction.risk|lower|replace(' ', '-') }}">
+
+                                            {{ transaction.risk }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="investigation-status {{ transaction.investigation_status|lower|replace(' ', '-') }}">
+
+                                            {{ transaction.investigation_status }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <a href="#investigation-{{ transaction.id }}">
+
+                                            Review
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+
+                                    <td colspan="7">
+
+                                        No suspicious transactions detected.
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- INVESTIGATION CENTRE -->
+
+        <section id="investigations">
+
+            <div class="section-heading">
+
+                <h1>Fraud Investigation Centre</h1>
+
+                <p>
+
+                    Review flagged transactions, record findings
+                    and manage investigation decisions.
+
+                </p>
+
+            </div>
+
+
+            <!-- INVESTIGATION STATISTICS -->
+
+            <div class="investigation-grid">
+
+                <div class="investigation-stat pending-card">
+
+                    <p>Pending Review</p>
+
+                    <h2>{{ pending }}</h2>
+
+                </div>
+
+                <div class="investigation-stat active-card">
+
+                    <p>Under Investigation</p>
+
+                    <h2>{{ investigating }}</h2>
+
+                </div>
+
+                <div class="investigation-stat resolved-card">
+
+                    <p>Resolved</p>
+
+                    <h2>{{ resolved }}</h2>
+
+                </div>
+
+                <div class="investigation-stat false-positive-card">
+
+                    <p>False Positives</p>
+
+                    <h2>{{ false_positives }}</h2>
+
+                </div>
+
+            </div>
+
+
+            <!-- INDIVIDUAL INVESTIGATIONS -->
+
+            {% for transaction in alerts %}
+
+                <div class="investigation-card"
+                     id="investigation-{{ transaction.id }}">
+
+                    <div class="investigation-header">
+
+                        <div>
+
+                            <h3>
+
+                                Transaction #{{ transaction.id }}
+
+                            </h3>
+
+                            <span class="transaction-reference">
+
+                                {{ transaction.transaction_ref }}
+
+                            </span>
+
+                        </div>
+
+                        <span class="status {{ transaction.risk|lower|replace(' ', '-') }}">
+
+                            {{ transaction.risk }}
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- TRANSACTION DETAILS -->
+
+                    <div class="investigation-details">
+
+                        <div>
+
+                            <small>Transaction Amount</small>
+
+                            <strong>
+
+                                KSh {{ "{:,.2f}".format(transaction.amount) }}
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <small>Fraud Probability</small>
+
+                            <strong>
+
+                                {{ transaction.fraud_probability }}%
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <small>Transaction Frequency</small>
+
+                            <strong>
+
+                                {{ transaction.frequency }}
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <small>Recipient Type</small>
+
+                            <strong>
+
+                                {% if transaction.new_recipient == 1 %}
+
+                                    New Recipient
+
+                                {% else %}
+
+                                    Existing Recipient
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <small>Current Status</small>
+
+                            <span class="investigation-status {{ transaction.investigation_status|lower|replace(' ', '-') }}">
+
+                                {{ transaction.investigation_status }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- INVESTIGATION FORM -->
+
+                    <form
+                        class="investigation-form"
+                        action="{{ url_for('investigate', transaction_id=transaction.id) }}"
+                        method="POST">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <label for="status-{{ transaction.id }}">
+
+                            Investigation Status
+
+                        </label>
+
+                        <select
+                            name="investigation_status"
+                            id="status-{{ transaction.id }}"
+                            required>
+
+                            {% for option in ['Pending', 'Under Investigation', 'Resolved', 'False Positive'] %}
+
+                                <option value="{{ option }}"
+
+                                    {% if transaction.investigation_status == option %}
+
+                                        selected
+
+                                    {% endif %}>
+
+                                    {{ option }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <label for="notes-{{ transaction.id }}">
+
+                            Investigation Notes
+
+                        </label>
+
+                        <textarea
+                            name="investigation_notes"
+                            id="notes-{{ transaction.id }}"
+                            maxlength="2000"
+                            placeholder="Enter investigation findings or recommended actions..."
+                        >{{ transaction.investigation_notes or '' }}</textarea>
+
+                        <p class="investigation-help">
+
+                            Notes are required when marking an alert
+                            as resolved or a false positive.
+
+                        </p>
+
+                        <button type="submit"
+                                class="save-investigation-btn">
+
+                            Save Investigation
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% else %}
+
+                <div class="analytics-panel empty-state">
+
+                    <h3>No investigations available</h3>
+
+                    <p>
+
+                        Suspicious and high-risk transactions
+                        will appear here automatically.
+
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+
+        <!-- TRANSACTION HISTORY -->
+
+        <section id="history">
+
+            <div class="section-heading">
+
+                <h1>Transaction History</h1>
+
+                <p>
+
+                    View and manage all analysed transactions.
+
+                </p>
+
+            </div>
+
+            <div class="analytics-panel">
+
+                <div class="history-header">
+
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Search transactions..."
+                        aria-label="Search transactions"
+                    >
+
+                    <select id="riskFilter"
+                            aria-label="Filter by risk level">
+
+                        <option value="all">
+                            All Risk Levels
+                        </option>
+
+                        <option value="normal">
+                            Normal
+                        </option>
+
+                        <option value="suspicious">
+                            Suspicious
+                        </option>
+
+                        <option value="high risk">
+                            High Risk
+                        </option>
+
+                    </select>
+
+                    <button type="button" id="exportBtn">
+
+                        Export CSV
+
+                    </button>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table id="transactionTable">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>ID</th>
+
+                                <th>Amount</th>
+
+                                <th>Frequency</th>
+
+                                <th>New Recipient</th>
+
+                                <th>Fraud Probability</th>
+
+                                <th>Risk Level</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for transaction in transactions %}
+
+                                <tr>
+
+                                    <td>
+
+                                        {{ transaction.id }}
+
+                                    </td>
+
+                                    <td>
+
+                                        KSh {{ "{:,.2f}".format(transaction.amount) }}
+
+                                    </td>
+
+                                    <td>
+
+                                        {{ transaction.frequency }}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if transaction.new_recipient == 1 %}
+
+                                            Yes
+
+                                        {% else %}
+
+                                            No
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        {{ transaction.fraud_probability }}%
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="status {{ transaction.risk|lower|replace(' ', '-') }}">
+
+                                            {{ transaction.risk }}
+
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+
+                                    <td colspan="6">
+
+                                        No transaction history available.
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- MACHINE LEARNING PERFORMANCE -->
+
+        {% include 'model_performance.html' %}
+
+
+        <!-- FINANCIAL ANALYTICS -->
+
+        {% include 'financial_analytics.html' %}
+
+
+        <!-- FOOTER -->
+
+        <footer class="page-footer">
+
+            <p>
+
+                FraudGuard | Mobile Money Fraud Detection System
+
+            </p>
+
+            <small>
+
+                Academic Demonstration Project
+
+            </small>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // RISK COMPARISON BARS
+
+    const riskBars = document.querySelectorAll(".risk-chart-fill");
+
+    riskBars.forEach(function (bar) {
+
+        const percentage = parseFloat(bar.dataset.percent) || 0;
+
+        bar.style.width =
+            Math.min(Math.max(percentage, 0), 100) + "%";
+
+    });
+
+
+    // SIDEBAR ACTIVE NAVIGATION
+
+    const navigationLinks =
+        document.querySelectorAll(".sidebar .nav-link");
+
+    function updateActiveLink() {
+
+        const currentHash =
+            window.location.hash || "#overview";
+
+        navigationLinks.forEach(function (link) {
+
+            link.classList.toggle(
+                "active",
+                link.getAttribute("href") === currentHash
+            );
+
+        });
+
+    }
+
+    window.addEventListener("hashchange", updateActiveLink);
+
+    updateActiveLink();
+
+});
+
+</script>
+
+</body>
+
+</html>
